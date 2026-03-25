@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sooada — Property Navigator Pricing</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --gold: #b8963e;
+  --gold-light: #cfa84e;
+  --gold-pale: #f7f0e2;
+  --gold2: #dfc07a;
+  --dark: #16130e;
+  --mid: #4a3f2f;
+  --text: #2e2618;
+  --muted: #8a7960;
+  --bg: #f9f6f0;
+  --white: #ffffff;
+  --border: #e5dbc8;
+  --border2: #ede4d0;
+  /* Compare colors per plan slot */
+  --c0: #b8963e;
+  --c1: #6e9e7a;
+  --c2: #5b7fa8;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+
+/* ── HERO STRIP ── */
+.hero{
+  background:#1a1610;
+  padding:52px 48px 60px;
+  text-align:center;
+  position:relative;overflow:hidden;
+}
+.hero::after{
+  content:'';position:absolute;bottom:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--gold),transparent);
+}
+.hero-grid{
+  position:absolute;inset:0;
+  background-image:linear-gradient(rgba(184,150,62,0.05) 1px,transparent 1px),linear-gradient(90deg,rgba(184,150,62,0.05) 1px,transparent 1px);
+  background-size:52px 52px;pointer-events:none;
+}
+.hero-eyebrow{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);margin-bottom:14px;font-weight:400;position:relative;}
+.hero-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(32px,4vw,52px);font-weight:300;color:#fff;
+  line-height:1.1;margin-bottom:12px;position:relative;
+}
+.hero-title em{font-style:italic;color:var(--gold-light);}
+.hero-sub{font-size:13px;color:rgba(255,255,255,0.4);font-weight:300;max-width:440px;margin:0 auto 36px;line-height:1.8;position:relative;}
+
+/* Billing toggle */
+.billing-wrap{
+  display:inline-flex;align-items:center;gap:14px;
+  background:rgba(255,255,255,0.05);border:1px solid rgba(184,150,62,0.25);
+  border-radius:100px;padding:6px 18px 6px 14px;position:relative;
+}
+.billing-lbl{font-size:12px;color:rgba(255,255,255,0.35);cursor:pointer;transition:color 0.2s;user-select:none;}
+.billing-lbl.on{color:#fff;font-weight:500;}
+.tog{width:40px;height:21px;background:var(--gold);border-radius:100px;cursor:pointer;position:relative;flex-shrink:0;}
+.tog::after{content:'';position:absolute;width:15px;height:15px;background:#fff;border-radius:50%;top:3px;left:3px;transition:transform 0.3s cubic-bezier(0.34,1.56,0.64,1);}
+.tog.yr::after{transform:translateX(19px);}
+.save-pill{font-size:10px;font-weight:500;letter-spacing:0.5px;background:var(--gold);color:var(--dark);padding:3px 10px;border-radius:100px;}
+
+/* ── MAIN ── */
+.main{max-width:1160px;margin:0 auto;padding:52px 24px 80px;}
+
+/* ── SECTION LABEL ── */
+.section-label{
+  display:flex;align-items:center;gap:12px;
+  font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);
+  margin-bottom:20px;
+}
+.section-label::after{content:'';flex:1;height:1px;background:var(--border2);}
+
+/* ── CARDS ── */
+.cards-row{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:12px;}
+@media(max-width:860px){.cards-row{grid-template-columns:repeat(2,1fr);}.cards-row .card:last-child{grid-column:1/-1;}}
+@media(max-width:480px){.cards-row{grid-template-columns:1fr;}.cards-row .card:last-child{grid-column:auto;}}
+
+.card{
+  background:var(--white);border:1.5px solid var(--border2);border-radius:14px;
+  padding:22px 16px 18px;cursor:pointer;position:relative;overflow:hidden;
+  transition:transform 0.3s cubic-bezier(0.34,1.2,0.64,1),border-color 0.25s,box-shadow 0.3s;
+  animation:rise 0.5s ease both;
+}
+.card:nth-child(1){animation-delay:0.04s}.card:nth-child(2){animation-delay:0.09s}
+.card:nth-child(3){animation-delay:0.14s}.card:nth-child(4){animation-delay:0.19s}
+.card:nth-child(5){animation-delay:0.24s}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+
+.card-top{position:absolute;top:0;left:0;right:0;height:3px;background:var(--border);transition:background 0.25s;}
+.card:hover .card-top{background:var(--gold-light);}
+.card.sel .card-top{background:var(--gold);}
+.card:hover{transform:translateY(-6px);border-color:var(--gold-light);box-shadow:0 14px 36px rgba(184,150,62,0.13);}
+.card.sel{border-color:var(--gold);background:linear-gradient(155deg,#fffef9,var(--gold-pale));transform:translateY(-10px);box-shadow:0 20px 48px rgba(184,150,62,0.22);}
+.pop-tag{position:absolute;top:11px;right:10px;font-size:9px;letter-spacing:1.5px;text-transform:uppercase;background:var(--gold);color:var(--dark);padding:2px 7px;border-radius:100px;font-weight:500;}
+
+.card-label{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin-bottom:4px;}
+.card-name{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:600;color:var(--dark);line-height:1;margin-bottom:4px;}
+.card-range{font-size:11px;color:var(--muted);font-weight:300;margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--border);}
+.card-price{font-family:'Cormorant Garamond',serif;font-size:30px;font-weight:500;color:var(--dark);line-height:1;}
+.card-price sup{font-size:14px;color:var(--muted);font-weight:400;vertical-align:super;}
+.card-unit{font-size:10px;color:var(--muted);font-weight:300;margin-top:2px;}
+.card-alt{font-size:10px;color:var(--gold);margin-top:5px;margin-bottom:14px;}
+
+/* Select btn */
+.card-btn{
+  width:100%;padding:9px;border:1.5px solid var(--border);
+  background:transparent;color:var(--mid);border-radius:7px;
+  font-family:'DM Sans',sans-serif;font-size:11px;font-weight:500;
+  cursor:pointer;transition:all 0.2s;margin-bottom:8px;
+}
+.card:hover .card-btn{border-color:var(--gold-light);color:var(--gold);background:rgba(184,150,62,0.04);}
+.card.sel .card-btn{background:var(--gold);border-color:var(--gold);color:var(--dark);}
+
+/* Compare checkbox */
+.cmp-row{display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none;}
+.cmp-box{
+  width:16px;height:16px;border-radius:4px;border:1.5px solid var(--border);
+  background:var(--white);flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  transition:all 0.2s;
+}
+.cmp-box svg{opacity:0;transition:opacity 0.15s;}
+.cmp-row.active .cmp-box{background:var(--gold);border-color:var(--gold);}
+.cmp-row.active .cmp-box svg{opacity:1;}
+.cmp-label{font-size:10px;color:var(--muted);letter-spacing:0.3px;}
+.cmp-row.active .cmp-label{color:var(--gold);}
+
+/* Compare hint bar */
+.compare-hint{
+  background:var(--white);border:1px solid var(--border2);border-radius:10px;
+  padding:12px 20px;margin-bottom:32px;
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  font-size:12px;color:var(--muted);
+  transition:all 0.3s;
+}
+.compare-hint.has-items{border-color:var(--gold);background:var(--gold-pale);}
+.hint-chips{display:flex;gap:8px;flex-wrap:wrap;}
+.chip{
+  display:inline-flex;align-items:center;gap:6px;
+  background:var(--white);border:1px solid var(--gold-light);
+  border-radius:100px;padding:4px 12px;font-size:11px;color:var(--mid);
+}
+.chip-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.hint-cta{
+  background:var(--dark);color:#fff;border:none;
+  padding:9px 20px;border-radius:7px;font-family:'DM Sans',sans-serif;
+  font-size:11px;font-weight:500;letter-spacing:1px;text-transform:uppercase;
+  cursor:pointer;transition:all 0.2s;white-space:nowrap;flex-shrink:0;
+}
+.hint-cta:hover{background:var(--mid);}
+.hint-cta:disabled{background:var(--border);color:var(--muted);cursor:not-allowed;}
+
+/* ── COMPARE CHART PANEL ── */
+.compare-panel{
+  background:var(--white);border:1.5px solid var(--border2);border-radius:18px;
+  padding:36px 40px;margin-bottom:28px;
+  position:relative;overflow:hidden;
+  display:none;
+  animation:slideIn 0.4s cubic-bezier(0.34,1.1,0.64,1) both;
+}
+.compare-panel.open{display:block;}
+@keyframes slideIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.compare-panel::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,var(--gold),var(--gold-light),#6e9e7a,#5b7fa8);
+}
+.cp-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:32px;flex-wrap:wrap;gap:16px;}
+.cp-title-block .cp-eyebrow{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:5px;}
+.cp-title-block h2{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:400;color:var(--dark);}
+.cp-close{
+  background:none;border:1px solid var(--border);border-radius:7px;
+  padding:7px 14px;font-family:'DM Sans',sans-serif;font-size:11px;color:var(--muted);
+  cursor:pointer;transition:all 0.2s;
+}
+.cp-close:hover{border-color:var(--dark);color:var(--dark);}
+
+/* Chart view selector */
+.chart-tabs{display:flex;gap:6px;margin-bottom:28px;}
+.chart-tab{
+  padding:7px 16px;border-radius:7px;border:1.5px solid var(--border2);
+  background:transparent;font-family:'DM Sans',sans-serif;font-size:11px;
+  color:var(--muted);cursor:pointer;transition:all 0.2s;font-weight:400;
+}
+.chart-tab.on{background:var(--dark);border-color:var(--dark);color:#fff;}
+.chart-tab:not(.on):hover{border-color:var(--gold-light);color:var(--gold);}
+
+/* ── BAR CHART (SVG) ── */
+.bar-chart-apt-label{font-size:10px;color:var(--muted);margin-bottom:10px;text-align:right;}
+#barSvgWrap{width:100%;overflow:visible;}
+#barSvgWrap svg{width:100%;display:block;}
+.chart-legend{display:flex;gap:20px;flex-wrap:wrap;margin-top:20px;}
+.legend-item{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--mid);}
+.legend-dot{width:10px;height:10px;border-radius:3px;flex-shrink:0;}
+
+/* ── COMPARE TABLE ── */
+.compare-table{width:100%;border-collapse:collapse;}
+.compare-table th{
+  font-size:10px;letter-spacing:2px;text-transform:uppercase;
+  color:var(--muted);font-weight:400;padding:10px 14px;
+  border-bottom:2px solid var(--border);text-align:left;
+}
+.compare-table td{
+  padding:13px 14px;border-bottom:1px solid var(--border2);
+  font-size:13px;color:var(--text);
+}
+.compare-table tr:last-child td{border-bottom:none;}
+.compare-table td:first-child{color:var(--muted);font-size:11px;letter-spacing:0.5px;font-weight:400;}
+.compare-table td.best{color:var(--gold);font-weight:500;}
+.compare-table .plan-head-cell{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:600;color:var(--dark);}
+.plan-color-bar{display:block;width:28px;height:3px;border-radius:100px;margin-top:4px;}
+
+/* ── SLIDER SECTION ── */
+.slider-section{
+  background:var(--white);border:1.5px solid var(--border2);border-radius:18px;
+  padding:32px 36px;margin-bottom:28px;position:relative;overflow:hidden;
+  animation:rise 0.5s 0.3s ease both;
+}
+.slider-section::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--gold),var(--gold-light));}
+.slider-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:28px;flex-wrap:wrap;gap:16px;}
+.slider-eyebrow{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:4px;}
+.slider-title{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:500;color:var(--dark);}
+.live-label{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:3px;text-align:right;}
+.live-val{font-family:'Cormorant Garamond',serif;font-size:40px;font-weight:500;color:var(--dark);line-height:1;text-align:right;}
+.live-val sup{font-size:18px;color:var(--gold);vertical-align:super;font-weight:400;}
+.live-period{font-size:11px;color:var(--muted);font-weight:300;text-align:right;}
+.sliders-grid{display:grid;grid-template-columns:1fr 1fr;gap:28px;}
+@media(max-width:580px){.sliders-grid{grid-template-columns:1fr;}}
+.slider-row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;}
+.slider-name{font-size:13px;color:var(--text);font-weight:400;}
+.s-badge{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:500;color:var(--dark);background:var(--gold-pale);padding:2px 12px;border-radius:100px;}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:100px;
+  background:linear-gradient(to right,var(--gold) 0%,var(--gold) var(--pct,0%),var(--border) var(--pct,0%),var(--border) 100%);
+  outline:none;cursor:pointer;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--gold);box-shadow:0 2px 10px rgba(184,150,62,0.4);cursor:pointer;transition:transform 0.15s,box-shadow 0.15s;}
+input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.2);box-shadow:0 4px 16px rgba(184,150,62,0.55);}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--gold);border:none;box-shadow:0 2px 10px rgba(184,150,62,0.4);cursor:pointer;}
+.slider-minmax{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-top:5px;}
+.plan-indicator{margin-top:20px;padding:12px 16px;background:var(--gold-pale);border-radius:9px;border:1px solid var(--border);display:none;align-items:center;gap:10px;grid-column:1/-1;}
+.pi-dot{width:7px;height:7px;border-radius:50%;background:var(--gold);flex-shrink:0;}
+.pi-text{font-size:12px;color:var(--mid);}
+.pi-text strong{color:var(--dark);}
+
+/* ── SUMMARY ── */
+.summary-panel{background:var(--dark);border-radius:18px;padding:36px;position:relative;overflow:hidden;margin-bottom:28px;animation:rise 0.5s 0.38s ease both;}
+.summary-panel::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--gold),var(--gold-light),transparent);}
+.summary-inner{display:grid;grid-template-columns:1fr 1fr 1fr;gap:32px;}
+@media(max-width:700px){.summary-inner{grid-template-columns:1fr;}}
+.summary-empty{text-align:center;padding:20px;color:rgba(255,255,255,0.22);font-size:13px;font-style:italic;font-weight:300;}
+.s-col-label{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:18px;}
+.s-item{margin-bottom:14px;}
+.s-lbl{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,0.32);margin-bottom:3px;}
+.s-val{font-size:14px;color:rgba(255,255,255,0.82);}
+.s-val.lg{font-family:'Cormorant Garamond',serif;font-size:40px;font-weight:500;color:#fff;line-height:1;}
+.s-val.lg small{font-size:16px;color:var(--gold-light);font-family:'DM Sans',sans-serif;font-weight:300;}
+.s-val.accent{color:var(--gold-light);}
+.cta-main{display:block;width:100%;padding:14px;border-radius:9px;background:var(--gold);color:var(--dark);border:none;font-family:'DM Sans',sans-serif;font-size:11px;font-weight:500;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:all 0.2s;margin-bottom:8px;}
+.cta-main:hover{background:var(--gold-light);transform:translateY(-2px);box-shadow:0 8px 24px rgba(184,150,62,0.4);}
+.cta-main:disabled{background:rgba(255,255,255,0.07);color:rgba(255,255,255,0.18);cursor:not-allowed;transform:none;box-shadow:none;}
+.cta-sub{display:block;width:100%;padding:11px;border-radius:9px;background:transparent;border:1px solid rgba(255,255,255,0.1);color:rgba(255,255,255,0.45);font-family:'DM Sans',sans-serif;font-size:11px;letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:all 0.2s;}
+.cta-sub:hover{border-color:rgba(255,255,255,0.28);color:rgba(255,255,255,0.75);}
+
+/* ── NOTES & PAYMENT ── */
+.notes-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:48px;}
+@media(max-width:580px){.notes-grid{grid-template-columns:1fr;}}
+.note{background:var(--white);border:1px solid var(--border2);border-radius:12px;padding:18px 20px;}
+.note-tag{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:8px;font-weight:500;}
+.note-body{font-size:12px;color:var(--muted);line-height:1.75;font-weight:300;}
+.divider{height:1px;background:linear-gradient(90deg,transparent,var(--border),transparent);margin:40px 0;}
+.block-heading{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:400;color:var(--dark);margin-bottom:20px;padding-bottom:12px;border-bottom:1px solid var(--border);}
+.payment-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+@media(max-width:560px){.payment-grid{grid-template-columns:1fr;}}
+.p-card{background:var(--white);border:1px solid var(--border2);border-radius:12px;padding:22px 20px;position:relative;overflow:hidden;}
+.p-card::before{content:'';position:absolute;left:0;top:16px;bottom:16px;width:3px;background:var(--gold);border-radius:0 3px 3px 0;}
+.p-pct{font-family:'Cormorant Garamond',serif;font-size:40px;font-weight:500;color:var(--gold);line-height:1;margin-bottom:3px;}
+.p-name{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:10px;}
+.p-desc{font-size:12px;color:var(--muted);line-height:1.75;font-weight:300;}
+
+@keyframes numflash{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+.flash{animation:numflash 0.22s ease both;}
+@media(max-width:580px){.main{padding:36px 16px 60px;}}
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-grid"></div>
+  <p class="hero-eyebrow">Web Property Navigator</p>
+  <h1 class="hero-title">Find Your <em>Perfect</em> Plan</h1>
+  <p class="hero-sub">Scalable pricing for every project size. Compare plans side by side to find the best fit.</p>
+  <div class="billing-wrap">
+    <span class="billing-lbl on" id="lbl-mo">Monthly</span>
+    <div class="tog" id="tog" onclick="toggleBilling()"></div>
+    <span class="billing-lbl" id="lbl-yr">Annual</span>
+    <span class="save-pill">Save 40%</span>
+  </div>
+</section>
+
+<!-- MAIN -->
+<main class="main">
+
+  <!-- SECTION: PLANS -->
+  <div class="section-label">Plans</div>
+
+  <!-- CARDS -->
+  <div class="cards-row" id="cardsRow"></div>
+
+  <!-- COMPARE HINT BAR -->
+  <div class="compare-hint" id="compareHint">
+    <div style="display:flex;align-items:center;gap:12px;flex:1;flex-wrap:wrap;">
+      <span style="font-size:12px;color:var(--muted);">Compare:</span>
+      <div class="hint-chips" id="hintChips">
+        <span style="font-size:11px;color:var(--muted);font-style:italic;">Select 2–3 plans using the checkboxes below each card</span>
+      </div>
+    </div>
+    <button class="hint-cta" id="compareCta" onclick="openCompare()" disabled>Compare →</button>
+  </div>
+
+  <!-- COMPARE PANEL -->
+  <div class="compare-panel" id="comparePanel">
+    <div class="cp-header">
+      <div class="cp-title-block">
+        <p class="cp-eyebrow">Side by Side Analysis</p>
+        <h2>Package Comparison</h2>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;">
+        <div class="chart-tabs">
+          <button class="chart-tab on" onclick="switchChart('bar',this)">Bar Chart</button>
+          <button class="chart-tab" onclick="switchChart('table',this)">Detail Table</button>
+        </div>
+        <button class="cp-close" onclick="closeCompare()">✕ Close</button>
+      </div>
+    </div>
+
+    <!-- BAR CHART VIEW -->
+    <div id="chartBarView">
+      <div class="bar-chart-apt-label" id="barAptLabel"></div>
+      <div id="barSvgWrap"></div>
+      <div class="chart-legend" id="chartLegend"></div>
+    </div>
+
+    <!-- TABLE VIEW -->
+    <div id="chartTableView" style="display:none;overflow-x:auto;">
+      <table class="compare-table" id="compareTable"></table>
+    </div>
+  </div>
+
+  <!-- SECTION: CALCULATOR -->
+  <div class="section-label" style="margin-top:8px;">Calculator</div>
+
+  <!-- SLIDERS -->
+  <div class="slider-section">
+    <div class="slider-header">
+      <div>
+        <p class="slider-eyebrow">Configure Your Project</p>
+        <h2 class="slider-title">Calculate Your Total Cost</h2>
+      </div>
+      <div>
+        <p class="live-label">Estimated Total</p>
+        <div class="live-val"><sup>€</sup><span id="liveTotalNum">—</span></div>
+        <div class="live-period" id="livePeriod">select a plan to calculate</div>
+      </div>
+    </div>
+    <div class="sliders-grid">
+      <div>
+        <div class="slider-row">
+          <span class="slider-name">Number of Apartments</span>
+          <span class="s-badge" id="aptBadge">50</span>
+        </div>
+        <input type="range" id="aptSlider" min="10" max="800" value="50" step="5" oninput="onAptSlider(this.value)">
+        <div class="slider-minmax"><span>10</span><span>800+</span></div>
+      </div>
+      <div>
+        <div class="slider-row">
+          <span class="slider-name">Contract Duration (Years)</span>
+          <span class="s-badge" id="yrBadge">1 yr</span>
+        </div>
+        <input type="range" id="yrSlider" min="1" max="5" value="1" step="1" oninput="onYrSlider(this.value)">
+        <div class="slider-minmax"><span>1 yr</span><span>5 yrs</span></div>
+      </div>
+      <div class="plan-indicator" id="planIndicator">
+        <div class="pi-dot"></div>
+        <p class="pi-text" id="piText">—</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUMMARY -->
+  <div class="summary-panel">
+    <div id="summaryEmpty" class="summary-empty">← Select a plan above to see your pricing summary</div>
+    <div class="summary-inner" id="summaryInner" style="display:none">
+      <div>
+        <p class="s-col-label">Selected Package</p>
+        <div class="s-item"><p class="s-lbl">Plan</p><p class="s-val lg" id="s-plan">—</p></div>
+        <div class="s-item"><p class="s-lbl">Range</p><p class="s-val" id="s-range">—</p></div>
+        <div class="s-item"><p class="s-lbl">Billing</p><p class="s-val accent" id="s-cycle">—</p></div>
+      </div>
+      <div>
+        <p class="s-col-label">Cost Breakdown</p>
+        <div class="s-item"><p class="s-lbl">Rate / Apt / Month</p><p class="s-val lg"><small>€</small><span id="s-ratenum">—</span></p></div>
+        <div class="s-item"><p class="s-lbl">Config</p><p class="s-val" id="s-apts">—</p></div>
+        <div class="s-item"><p class="s-lbl">Annual / Apt</p><p class="s-val" id="s-annrate">—</p></div>
+      </div>
+      <div>
+        <p class="s-col-label">Get Started</p>
+        <div class="s-item"><p class="s-lbl">Total Estimated</p><p class="s-val lg"><small>€</small><span id="s-totalnum">—</span></p></div>
+        <div class="s-item"><p class="s-lbl">50% Advance</p><p class="s-val accent" id="s-advance">—</p></div>
+        <div>
+          <button class="cta-main" id="ctaMain" onclick="window.open('https://www.sooada.com/contact','_blank')" disabled>Request a Demo</button>
+          <button class="cta-sub" onclick="window.open('https://www.sooada.com/contact','_blank')">Talk to Sales</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NOTES -->
+  <div class="notes-grid">
+    <div class="note">
+      <p class="note-tag">What's Included</p>
+      <p class="note-body">1 year of application access, hosting, and maintenance. Remote control via TeamViewer or similar for all fixes. After year one, customer support is billed on request.</p>
+    </div>
+    <div class="note">
+      <p class="note-tag">Project Start Conditions</p>
+      <p class="note-body">Project begins after receiving all inputs, signed/approved proposal, and 50% advance payment. Quote excludes overtime, rush, or weekend work.</p>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div>
+    <h2 class="block-heading">Payment Details</h2>
+    <div class="payment-grid">
+      <div class="p-card">
+        <div class="p-pct">50%</div>
+        <div class="p-name">Advance Payment</div>
+        <div class="p-desc">Non-refundable deposit. Must be secured before work on the project officially begins.</div>
+      </div>
+      <div class="p-card">
+        <div class="p-pct">50%</div>
+        <div class="p-name">Balance of Payment</div>
+        <div class="p-desc">Due on completion of application development. If customer feedback is delayed over 14 days, SOOADA may invoice the full amount.</div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+const PLANS = [
+  { id:'mini',   name:'Mini',   range:'10–50',    minApt:10,  maxApt:50,   mo:7.4, yr:75 },
+  { id:'small',  name:'Small',  range:'50–100',   minApt:50,  maxApt:100,  mo:5.8, yr:60 },
+  { id:'middle', name:'Middle', range:'100–200',  minApt:100, maxApt:200,  mo:4.9, yr:50, pop:true },
+  { id:'large',  name:'Large',  range:'200–800',  minApt:200, maxApt:800,  mo:4.0, yr:40 },
+  { id:'mega',   name:'Mega',   range:'800+',     minApt:800, maxApt:1500, mo:3.5, yr:35 },
+];
+// Compare colors (max 3)
+const CMP_COLORS = ['#b8963e','#5b8f6e','#4a7aaa'];
+
+let sel = null, yearly = false, apartments = 50, years = 1;
+let compareSet = []; // array of plan ids (max 3)
+
+// ── BILLING ──
+function toggleBilling(){
+  yearly = !yearly;
+  document.getElementById('tog').classList.toggle('yr', yearly);
+  document.getElementById('lbl-mo').classList.toggle('on', !yearly);
+  document.getElementById('lbl-yr').classList.toggle('on', yearly);
+  renderCards(); updateSummary(); updateSliderTotal();
+  if(document.getElementById('comparePanel').classList.contains('open')) renderChart();
+}
+
+// ── CARDS ──
+function renderCards(){
+  const row = document.getElementById('cardsRow');
+  row.innerHTML = '';
+  PLANS.forEach(p => {
+    const isSel   = sel?.id === p.id;
+    const isCmp   = compareSet.includes(p.id);
+    const cmpIdx  = compareSet.indexOf(p.id);
+    const price   = yearly ? p.yr : p.mo;
+    const unit    = yearly ? '/ apt / yr' : '/ apt / mo';
+    const alt     = yearly ? `€${p.mo} if monthly` : `€${p.yr} if annual`;
+
+    const c = document.createElement('div');
+    c.className = 'card' + (isSel ? ' sel' : '');
+    c.innerHTML = `
+      <div class="card-top"></div>
+      ${p.pop ? '<div class="pop-tag">Popular</div>' : ''}
+      <div class="card-label">Package</div>
+      <div class="card-name">${p.name}</div>
+      <div class="card-range">${p.range} apts</div>
+      <div class="card-price"><sup>€</sup>${price}</div>
+      <div class="card-unit">${unit}</div>
+      <div class="card-alt">${alt}</div>
+      <button class="card-btn" onclick="event.stopPropagation();selectPlan('${p.id}')">${isSel ? '✓ Selected' : 'Select Plan'}</button>
+      <div class="cmp-row ${isCmp ? 'active' : ''}" onclick="event.stopPropagation();toggleCompare('${p.id}')">
+        <div class="cmp-box" style="${isCmp ? 'background:'+CMP_COLORS[cmpIdx]+';border-color:'+CMP_COLORS[cmpIdx] : ''}">
+          <svg width="10" height="8" viewBox="0 0 10 8" fill="none">
+            <path d="M1 4L3.5 6.5L9 1.5" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <span class="cmp-label" style="${isCmp ? 'color:'+CMP_COLORS[cmpIdx] : ''}">Compare</span>
+      </div>
+    `;
+    c.onclick = () => selectPlan(p.id);
+    row.appendChild(c);
+  });
+  updateHintBar();
+}
+
+function selectPlan(id){
+  sel = PLANS.find(p => p.id === id);
+  renderCards(); updateSummary();
+  const mid = Math.round((sel.minApt + Math.min(sel.maxApt===1500?1000:sel.maxApt,800))/2/5)*5;
+  const clamped = Math.min(Math.max(mid,10),800);
+  document.getElementById('aptSlider').value = clamped;
+  apartments = clamped;
+  updateAptSlider(); updateSliderTotal();
+  document.getElementById('ctaMain').disabled = false;
+}
+
+// ── COMPARE ──
+function toggleCompare(id){
+  const idx = compareSet.indexOf(id);
+  if(idx > -1){
+    compareSet.splice(idx,1);
+  } else {
+    if(compareSet.length >= 3){ alert('You can compare up to 3 plans at a time.'); return; }
+    compareSet.push(id);
+  }
+  renderCards();
+  if(document.getElementById('comparePanel').classList.contains('open')) renderChart();
+}
+
+function updateHintBar(){
+  const hint = document.getElementById('compareHint');
+  const chips = document.getElementById('hintChips');
+  const cta   = document.getElementById('compareCta');
+
+  if(compareSet.length === 0){
+    hint.classList.remove('has-items');
+    chips.innerHTML = '<span style="font-size:11px;color:var(--muted);font-style:italic;">Select 2–3 plans using the checkboxes below each card</span>';
+    cta.disabled = true;
+  } else {
+    hint.classList.add('has-items');
+    chips.innerHTML = compareSet.map((id,i) => {
+      const p = PLANS.find(x=>x.id===id);
+      return `<div class="chip"><div class="chip-dot" style="background:${CMP_COLORS[i]}"></div>${p.name}</div>`;
+    }).join('');
+    cta.disabled = compareSet.length < 2;
+  }
+}
+
+function openCompare(){
+  const panel = document.getElementById('comparePanel');
+  panel.classList.add('open');
+  renderChart();
+  panel.scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+function closeCompare(){
+  document.getElementById('comparePanel').classList.remove('open');
+}
+function switchChart(type, btn){
+  document.querySelectorAll('.chart-tab').forEach(t=>t.classList.remove('on'));
+  btn.classList.add('on');
+  document.getElementById('chartBarView').style.display   = type==='bar'   ? 'block' : 'none';
+  document.getElementById('chartTableView').style.display = type==='table' ? 'block' : 'none';
+}
+
+function renderChart(){
+  renderBarChart();
+  renderTable();
+}
+
+// SVG bar chart — fully redrawn each call, animates via SVG <animate>
+function renderBarChart(){
+  const plans = compareSet.map(id => PLANS.find(p=>p.id===id));
+  const apt = apartments;
+
+  const metrics = [
+    { label:'Rate / Apt / Month',  getValue: p => yearly ? +(p.yr/12).toFixed(2) : p.mo },
+    { label:'Rate / Apt / Year',   getValue: p => p.yr },
+    { label:`Total 1yr (${apt>=800?'800+':apt} apts)`, getValue: p => p.yr * apt },
+  ];
+
+  document.getElementById('barAptLabel').textContent =
+    `Calculated for ${apt>=800?'800+':apt} apartments · ${yearly?'Annual':'Monthly'} billing`;
+
+  const allVals = plans.flatMap(p => metrics.map(m => m.getValue(p)));
+  const maxVal  = Math.max(...allVals) * 1.12; // 12% headroom
+
+  // SVG dimensions
+  const W = 800, H = 300;
+  const padL = 56, padR = 20, padT = 28, padB = 52;
+  const chartW = W - padL - padR;
+  const chartH = H - padT - padB;
+
+  const nMetrics = metrics.length;
+  const nPlans   = plans.length;
+  const groupW   = chartW / nMetrics;
+  const barW     = Math.min(44, (groupW / (nPlans + 1)));
+  const groupGap = (groupW - barW * nPlans) / (nPlans + 1);
+
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+
+  // ── Y grid lines & labels
+  const STEPS = 5;
+  for(let i=0;i<=STEPS;i++){
+    const val = (maxVal/STEPS)*i;
+    const y   = padT + chartH - (i/STEPS)*chartH;
+
+    const line = document.createElementNS(NS,'line');
+    line.setAttribute('x1', padL); line.setAttribute('x2', W-padR);
+    line.setAttribute('y1', y);    line.setAttribute('y2', y);
+    line.setAttribute('stroke', i===0 ? '#c8bfae' : '#e5dbc8');
+    line.setAttribute('stroke-width', i===0 ? '1.5' : '1');
+    svg.appendChild(line);
+
+    const lbl = document.createElementNS(NS,'text');
+    lbl.setAttribute('x', padL - 6);
+    lbl.setAttribute('y', y + 4);
+    lbl.setAttribute('text-anchor','end');
+    lbl.setAttribute('font-size','10');
+    lbl.setAttribute('fill','#8a7960');
+    lbl.setAttribute('font-family','DM Sans, sans-serif');
+    lbl.textContent = val>=1000 ? (val/1000).toFixed(val>=10000?0:1)+'k' : Math.round(val);
+    svg.appendChild(lbl);
+  }
+
+  // ── Bars + metric labels
+  metrics.forEach((metric, mi) => {
+    const groupX = padL + mi * groupW;
+
+    plans.forEach((p, pi) => {
+      const val    = metric.getValue(p);
+      const ratio  = val / maxVal;
+      const bH     = Math.max(ratio * chartH, 3);
+      const bX     = groupX + groupGap + pi*(barW + groupGap);
+      const bY     = padT + chartH - bH;
+      const color  = CMP_COLORS[pi];
+
+      // Rounded top rect
+      const rect = document.createElementNS(NS,'rect');
+      rect.setAttribute('x',      bX);
+      rect.setAttribute('y',      bY);
+      rect.setAttribute('width',  barW);
+      rect.setAttribute('height', bH);
+      rect.setAttribute('rx',     '4');
+      rect.setAttribute('fill',   color);
+      rect.setAttribute('opacity','0.88');
+
+      // SVG animate — from old height or 0 → new height
+      const prevH = rect.getAttribute('data-prev-h') || '0';
+      const anim  = document.createElementNS(NS,'animate');
+      anim.setAttribute('attributeName','height');
+      anim.setAttribute('from', prevH);
+      anim.setAttribute('to',   bH);
+      anim.setAttribute('dur',  '0.45s');
+      anim.setAttribute('calcMode','spline');
+      anim.setAttribute('keySplines','0.25 0.8 0.25 1');
+      anim.setAttribute('fill','freeze');
+      rect.appendChild(anim);
+
+      // Also animate y (top position)
+      const prevY = padT + chartH - parseFloat(prevH||0);
+      const animY = document.createElementNS(NS,'animate');
+      animY.setAttribute('attributeName','y');
+      animY.setAttribute('from', prevY);
+      animY.setAttribute('to',   bY);
+      animY.setAttribute('dur',  '0.45s');
+      animY.setAttribute('calcMode','spline');
+      animY.setAttribute('keySplines','0.25 0.8 0.25 1');
+      animY.setAttribute('fill','freeze');
+      rect.appendChild(animY);
+
+      svg.appendChild(rect);
+
+      // Value label above bar
+      const vLabel = document.createElementNS(NS,'text');
+      vLabel.setAttribute('x',     bX + barW/2);
+      vLabel.setAttribute('y',     bY - 5);
+      vLabel.setAttribute('text-anchor','middle');
+      vLabel.setAttribute('font-size','9.5');
+      vLabel.setAttribute('font-weight','500');
+      vLabel.setAttribute('fill',  color);
+      vLabel.setAttribute('font-family','DM Sans, sans-serif');
+      vLabel.textContent = val>=1000 ? '€'+(val/1000).toFixed(val>=10000?0:1)+'k' : '€'+val;
+      svg.appendChild(vLabel);
+    });
+
+    // Metric group label (x-axis)
+    const lblX = groupX + groupW/2;
+    const lbl  = document.createElementNS(NS,'text');
+    lbl.setAttribute('x',          lblX);
+    lbl.setAttribute('y',          H - 10);
+    lbl.setAttribute('text-anchor','middle');
+    lbl.setAttribute('font-size',  '10');
+    lbl.setAttribute('fill',       '#8a7960');
+    lbl.setAttribute('font-family','DM Sans, sans-serif');
+    lbl.textContent = metric.label;
+    svg.appendChild(lbl);
+
+    // Separator line between groups
+    if(mi < nMetrics-1){
+      const sep = document.createElementNS(NS,'line');
+      const sx  = groupX + groupW;
+      sep.setAttribute('x1', sx); sep.setAttribute('x2', sx);
+      sep.setAttribute('y1', padT); sep.setAttribute('y2', padT+chartH);
+      sep.setAttribute('stroke','#e5dbc8'); sep.setAttribute('stroke-dasharray','4 4');
+      svg.appendChild(sep);
+    }
+  });
+
+  const wrap = document.getElementById('barSvgWrap');
+  wrap.innerHTML = '';
+  wrap.appendChild(svg);
+
+  // Legend
+  document.getElementById('chartLegend').innerHTML = plans.map((p,i) =>
+    `<div class="legend-item"><div class="legend-dot" style="background:${CMP_COLORS[i]}"></div>${p.name} (${p.range} apts)</div>`
+  ).join('');
+}
+
+function renderTable(){
+  const plans = compareSet.map(id => PLANS.find(p=>p.id===id));
+  const apt = apartments;
+  const rows = [
+    { label:'Plan Name',            vals: p => `<span class="plan-head-cell">${p.name}<span class="plan-color-bar" style="background:${CMP_COLORS[plans.indexOf(p)]}"></span></span>` },
+    { label:'Apartment Range',      vals: p => p.range+' apts' },
+    { label:'Rate / Apt / Month',   vals: p => `€ ${p.mo}`, best:'min', get: p=>p.mo },
+    { label:'Rate / Apt / Year',    vals: p => `€ ${p.yr}`, best:'min', get: p=>p.yr },
+    { label:`Total · ${apt} apts · 1yr`, vals: p => `€ ${fmt(p.yr * apt)}`, best:'min', get: p=>p.yr * apt },
+    { label:'50% Advance · 1yr',    vals: p => `€ ${fmt(p.yr * apt * 0.5)}`, best:'min', get: p=>p.yr * apt },
+    { label:'Hosting & Maintenance',vals: p => '✓ Included' },
+    { label:'API Integration',      vals: p => '✓ Included' },
+    { label:'Multi-Device',         vals: p => '✓ Included' },
+    { label:'Virtual Tour Support', vals: p => '✓ Included' },
+    { label:'CRM Integration',      vals: p => '✓ Included' },
+  ];
+
+  const table = document.getElementById('compareTable');
+  table.innerHTML = '';
+
+  // Header
+  const thead = document.createElement('thead');
+  thead.innerHTML = `<tr>
+    <th>Feature</th>
+    ${plans.map((_,i)=>`<th style="color:${CMP_COLORS[i]}">${plans[i].name}</th>`).join('')}
+  </tr>`;
+  table.appendChild(thead);
+
+  const tbody = document.createElement('tbody');
+  rows.forEach(row => {
+    const vals = plans.map(p => row.vals(p));
+    let bestIdx = -1;
+    if(row.best && row.get){
+      const nums = plans.map(p => row.get(p));
+      bestIdx = nums.indexOf(Math.min(...nums));
+    }
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${row.label}</td>` +
+      vals.map((v,i) => `<td class="${i===bestIdx?'best':''}">${v}${i===bestIdx?'  ★':''}</td>`).join('');
+    tbody.appendChild(tr);
+  });
+  table.appendChild(tbody);
+}
+
+// ── SLIDERS ──
+function onAptSlider(v){
+  apartments=parseInt(v);
+  updateAptSlider(); autoDetectPlan(); updateSliderTotal(); updateSummary();
+  if(document.getElementById('comparePanel').classList.contains('open')) renderChart();
+}
+function onYrSlider(v){
+  years=parseInt(v);
+  document.getElementById('yrBadge').textContent=years+(years===1?' yr':' yrs');
+  setRange(document.getElementById('yrSlider'),1,5);
+  updateSliderTotal(); updateSummary();
+}
+function updateAptSlider(){
+  document.getElementById('aptBadge').textContent = apartments>=800?'800+':apartments;
+  setRange(document.getElementById('aptSlider'),10,800);
+}
+function setRange(el,min,max){
+  const pct=((parseInt(el.value)-min)/(max-min))*100;
+  el.style.setProperty('--pct',pct+'%');
+}
+function autoDetectPlan(){
+  const apt=apartments;
+  const d=apt<50?PLANS[0]:apt<100?PLANS[1]:apt<200?PLANS[2]:apt<800?PLANS[3]:PLANS[4];
+  const pi=document.getElementById('planIndicator');
+  pi.style.display='flex';
+  document.getElementById('piText').innerHTML=
+    `Based on <strong>${apt>=800?'800+':apt} apartments</strong>, recommended: <strong>${d.name}</strong> — €${yearly?d.yr+'/apt/yr':d.mo+'/apt/mo'}.`;
+}
+function updateSliderTotal(){
+  if(!sel)return;
+  const total=yearly?sel.yr*apartments*years:sel.mo*apartments*years*12;
+  const el=document.getElementById('liveTotalNum');
+  el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');
+  el.textContent=fmt(total);
+  document.getElementById('livePeriod').textContent=
+    `${apartments>=800?'800+':apartments} apts × ${years} yr${years>1?'s':''} · ${yearly?'Annual':'Monthly'}`;
+}
+function updateSummary(){
+  if(!sel)return;
+  document.getElementById('summaryEmpty').style.display='none';
+  document.getElementById('summaryInner').style.display='grid';
+  const total=yearly?sel.yr*apartments*years:sel.mo*apartments*years*12;
+  fl('s-plan',sel.name);
+  fl('s-range',sel.range+' apts');
+  document.getElementById('s-cycle').textContent=yearly?'Annual (Save ~40%)':'Monthly';
+  fl('s-ratenum',yearly?sel.yr:sel.mo);
+  document.getElementById('s-apts').textContent=`${apartments>=800?'800+':apartments} apts × ${years} yr${years>1?'s':''}`;
+  document.getElementById('s-annrate').textContent=`€${sel.yr} / apt / year`;
+  fl('s-totalnum',fmt(total));
+  document.getElementById('s-advance').textContent=`€ ${fmt(total*0.5)}`;
+}
+function fl(id,val){
+  const el=document.getElementById(id);
+  el.classList.remove('flash');void el.offsetWidth;el.textContent=val;el.classList.add('flash');
+}
+function fmt(n){return n.toLocaleString('de-DE',{minimumFractionDigits:0,maximumFractionDigits:0});}
+
+renderCards();
+updateAptSlider();
+setRange(document.getElementById('yrSlider'),1,5);
+</script>
+</body>
+</html>
